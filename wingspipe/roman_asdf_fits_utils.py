@@ -102,7 +102,7 @@ def asdf_to_fits(im, json_file, multiply_pam=True, multiply_exptime=True, add_du
     sip_header = im.meta.wcs.to_fits_sip(bounding_box=((-0.5, nx - 0.5), (-0.5, ny - 0.5)))
     data = im.data.copy()
     if add_dumo and hasattr(im, 'dumo'):
-        data = data + dumo
+        data = data + im.dumo
     hdu = fits.PrimaryHDU(header=sip_header, data=data)
     hdu.header.set('EXTNAME', 'DATA')
     hdu.header.set('BUNIT', 'DN/s', 'Image units')
