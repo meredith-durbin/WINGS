@@ -103,7 +103,7 @@ def asdf_to_fits(im, json_file, multiply_pam=True, multiply_exptime=True, add_du
     data = im.data.copy()
     if add_dumo and hasattr(im, 'dumo'):
         data = data + dumo
-    hdu = fits.PrimaryHDU(header=sip_header, data=im.data.copy())
+    hdu = fits.PrimaryHDU(header=sip_header, data=data)
     hdu.header.set('EXTNAME', 'DATA')
     hdu.header.set('BUNIT', 'DN/s', 'Image units')
     # relevant metadata
@@ -165,7 +165,7 @@ def asdf_to_fits(im, json_file, multiply_pam=True, multiply_exptime=True, add_du
         # mask_bad = (im.dq & 1+8+1024) > 0
         unmasked = hdu.data[(im.dq == 0) & np.isfinite(hdu.data)]
         bad_val = min(np.abs(unmasked.min()) * -1.1, -100.)
-        sat_val = max(unmasked.max() * 1.1, 99999999999.)
+        sat_val = max(unmasked.max() * 1.1, 9999999999.)
         # hdu.data[mask_bad] = bad_val
         # hdu.data[mask_sat] = sat_val
         hdu.header.set('BADPIX', bad_val)
