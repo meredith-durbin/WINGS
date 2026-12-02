@@ -11,6 +11,7 @@ import warnings
 import astropy.coordinates as ac
 import astropy.table as at
 from astropy.io import fits
+from astropy.time import Time
 from astropy.wcs import WCS
 from astropy import units as u
 from typing import Optional
