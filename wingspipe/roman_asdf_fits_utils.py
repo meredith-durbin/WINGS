@@ -41,8 +41,8 @@ def asdf_to_fits(im, json_file=None, multiply_pam=True, multiply_exptime=True, a
     '''
     # asdf to fits keywords
     if json_file is not None:
-    with open(json_file, 'r') as f:
-        key_map = json.load(f)
+        with open(json_file, 'r') as f:
+            key_map = json.load(f)
     else:
         key_map = {
           "instrument":{
