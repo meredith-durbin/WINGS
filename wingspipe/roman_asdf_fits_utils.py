@@ -111,8 +111,6 @@ def asdf_to_fits(im, json_file=None, multiply_pam=True, multiply_exptime=True, a
           "photometry":{
             "conversion_megajanskys":"PHOTMJSR",
             "conversion_megajanskys_uncertainty":"MEGJYERR",
-            # "conversion_microjanskys":"MICJYSR",
-            # "conversion_microjanskys_uncertainty":"MICJYERR",
             "pixel_area":"PIXAREA"
           },
           "cal_step":{
@@ -127,11 +125,11 @@ def asdf_to_fits(im, json_file=None, multiply_pam=True, multiply_exptime=True, a
     hdu = fits.PrimaryHDU(header=sip_header, data=data)
     hdu.header.set('EXTNAME', 'DATA')
     hdu.header.set('BUNIT', 'DN/s', 'Image units')
-    # relevant metadata
+    # add metadata
     for key in key_map.keys():
         if hasattr(im.meta, key):
             hdu.header = update_fits_header_from_meta(key_map[key], hdu.header, getattr(im.meta, key))
-    # JANKY
+    # needs some refactoring
     if hasattr(im.meta, 'ref_file'):
         if 'crds://' in im.meta.ref_file.gain:
             gainfile = os.path.join(os.environ['CRDS_PATH'], 'references/roman/wfi', 
@@ -139,14 +137,14 @@ def asdf_to_fits(im, json_file=None, multiply_pam=True, multiply_exptime=True, a
             with rdm.open(gainfile) as gn:
                 hdu.header.set('GAIN', np.nanmean(gn.data[4:-4, 4:-4]))
         else:
-            hdu.header.set('GAIN', rparam.reference_data['gain'])
+            hdu.header.set('GAIN', '')
         if 'crds://' in im.meta.ref_file.readnoise:
             rnfile = os.path.join(os.environ['CRDS_PATH'], 'references/roman/wfi', 
                                 im.meta.ref_file.readnoise.split('crds://')[-1])
             with rdm.open(rnfile) as rn:
                 hdu.header.set('RDNOISE', np.nanmean(rn.data[4:-4, 4:-4]))
         else:
-            hdu.header.set('RDNOISE', rparam.reference_data['readnoise'])
+            hdu.header.set('RDNOISE', '')
         if multiply_pam:
             crds_param = {'ROMAN.META.INSTRUMENT.DETECTOR': im.meta.instrument.detector,
                           'ROMAN.META.INSTRUMENT.NAME': im.meta.instrument.name,
@@ -183,11 +181,11 @@ def asdf_to_fits(im, json_file=None, multiply_pam=True, multiply_exptime=True, a
             hdu.header.set('HISTORY', f'Multiplied by exposure time (EFFTIME, {hdu.header["EFFTIME"]})')
     if hasattr(im, 'dq'):
         # mask_sat = (im.dq & 2) > 0
-        # mask_bad = (im.dq & 1+8+1024) > 0
+        mask_bad = (im.dq & 1+8+1024) > 0
         unmasked = hdu.data[(im.dq == 0) & np.isfinite(hdu.data)]
         bad_val = min(np.abs(unmasked.min()) * -1.1, -100.)
         sat_val = max(unmasked.max() * 1.1, 9999999999.)
-        # hdu.data[mask_bad] = bad_val
+        hdu.data[mask_bad] = bad_val
         # hdu.data[mask_sat] = sat_val
         hdu.header.set('BADPIX', bad_val)
         hdu.header.set('SATURATE', sat_val)
